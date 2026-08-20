@@ -249,8 +249,9 @@ h1 {
 }
 
 .todo-list li {
+  position: relative;
   display: grid;
-  grid-template-columns: 36px 1fr;
+  grid-template-columns: 36px minmax(0, 1fr) 32px;
   align-items: baseline;
   gap: 12px;
   padding: 17px 0;
@@ -260,12 +261,122 @@ h1 {
   line-height: 1.35;
 }
 
+.item-title {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 .item-number {
   color: var(--accent);
   font-family: "Avenir Next", "Helvetica Neue", sans-serif;
   font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.08em;
+}
+
+.delete-button {
+  align-self: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--accent-dark);
+  font-family: "Avenir Next", "Helvetica Neue", sans-serif;
+  font-size: 1.45rem;
+  line-height: 1;
+  opacity: 0;
+  transition: background 160ms ease, opacity 160ms ease;
+}
+
+.todo-list li:hover .delete-button,
+.todo-list li:focus-within .delete-button {
+  opacity: 1;
+}
+
+.delete-button:hover {
+  background: rgba(232, 93, 67, 0.12);
+}
+
+.delete-button:focus-visible {
+  opacity: 1;
+  outline: 3px solid rgba(232, 93, 67, 0.34);
+  outline-offset: 2px;
+}
+
+.dialog-backdrop {
+  position: fixed;
+  z-index: 10;
+  inset: 0;
+  display: grid;
+  padding: 20px;
+  place-items: center;
+  background: rgba(29, 44, 43, 0.48);
+}
+
+.confirm-dialog {
+  width: min(100%, 420px);
+  padding: clamp(28px, 6vw, 44px);
+  border: 1px solid rgba(29, 44, 43, 0.14);
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: 0 24px 60px rgba(29, 44, 43, 0.24);
+}
+
+.confirm-dialog h2 {
+  margin-bottom: 12px;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(1.8rem, 5vw, 2.5rem);
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.confirm-dialog > p:not(.eyebrow) {
+  margin-bottom: 28px;
+  color: var(--muted);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.dialog-button {
+  min-width: 88px;
+  padding: 11px 16px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.dialog-button:focus-visible {
+  outline: 3px solid rgba(232, 93, 67, 0.34);
+  outline-offset: 3px;
+}
+
+.dialog-button-secondary {
+  border-color: var(--line);
+  background: transparent;
+  color: var(--ink);
+}
+
+.dialog-button-secondary:hover {
+  background: var(--paper);
+}
+
+.dialog-button-primary {
+  background: var(--accent);
+  color: #fff;
+}
+
+.dialog-button-primary:hover {
+  background: var(--accent-dark);
 }
 
 @media (max-width: 560px) {
@@ -289,5 +400,19 @@ h1 {
 
   .composer button {
     min-height: 48px;
+  }
+
+  .todo-list li {
+    grid-template-columns: 28px minmax(0, 1fr) 32px;
+    gap: 8px;
+  }
+
+  .delete-button {
+    opacity: 1;
+  }
+
+  .dialog-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
   }
 }

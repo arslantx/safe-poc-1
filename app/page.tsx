@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 
 type Todo = {
   id: string;
@@ -26,6 +26,8 @@ export default function Home() {
   const [todos, setTodos] = useState<Todo[]>([]);
   const [title, setTitle] = useState("");
   const [isReady, setIsReady] = useState(false);
+  const [todoToDelete, setTodoToDelete] = useState<Todo | null>(null);
+  const cancelDeleteRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     try {
@@ -72,9 +74,35 @@ export default function Home() {
     setTitle("");
   }
 
+  function handleDeleteConfirm() {
+    if (!todoToDelete) {
+      return;
+    }
+
+    setTodos((currentTodos) => currentTodos.filter((todo) => todo.id !== todoToDelete.id));
+    setTodoToDelete(null);
+  }
+
+  useEffect(() => {
+    if (!todoToDelete) {
+      return;
+    }
+
+    cancelDeleteRef.current?.focus();
+
+    function handleEscape(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setTodoToDelete(null);
+      }
+    }
+
+    window.addEventListener("keydown", handleEscape);
+    return () => window.removeEventListener("keydown", handleEscape);
+  }, [todoToDelete]);
+
   return (
     <main className="page-shell">
-      <section className="todo-app" aria-labelledby="page-title">
+      <section className="todo-app" aria-labelledby="page-title" inert={todoToDelete ? true : undefined}>
         <header className="app-header">
           <div>
             <p className="eyebrow">Personal list</p>
@@ -121,13 +149,55 @@ export default function Home() {
               {todos.map((todo, index) => (
                 <li key={todo.id}>
                   <span className="item-number">{String(index + 1).padStart(2, "0")}</span>
-                  <span>{todo.title}</span>
+                  <span className="item-title">{todo.title}</span>
+                  <button
+                    className="delete-button"
+                    type="button"
+                    aria-label={`Delete "${todo.title}"`}
+                    onClick={() => setTodoToDelete(todo)}
+                  >
+                    x
+                  </button>
                 </li>
               ))}
             </ol>
           )}
         </section>
       </section>
+      {todoToDelete && (
+        <div className="dialog-backdrop" role="presentation">
+          <section
+            className="confirm-dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="delete-dialog-title"
+            aria-describedby="delete-dialog-description"
+          >
+            <p className="eyebrow">Confirm deletion</p>
+            <h2 id="delete-dialog-title">Delete this item?</h2>
+            <p id="delete-dialog-description">
+              Are you sure you want to delete "{todoToDelete.title}"?
+            </p>
+            <div className="dialog-actions">
+              <button
+                ref={cancelDeleteRef}
+                className="dialog-button dialog-button-secondary"
+                type="button"
+                onClick={() => setTodoToDelete(null)}
+              >
+                Cancel
+              </button>
+              <button
+                className="dialog-button dialog-button-primary"
+                type="button"
+                onClick={handleDeleteConfirm}
+              >
+                Yes
+              </button>
+            </div>
+          </section>
+        </div>
+      )}
     </main>
   );
 }

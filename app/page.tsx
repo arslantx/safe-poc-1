@@ -78,7 +78,7 @@ export default function Home() {
         <header className="app-header">
           <div>
             <p className="eyebrow">Personal list</p>
-            <h1 id="page-title">Things to do.</h1>
+            <h1 id="page-title">TO-DO List</h1>
             <p className="subtitle">Keep the next small thing in view.</p>
           </div>
           <p className="item-count" aria-live="polite">

@@ -7,7 +7,7 @@ type Todo = {
   title: string;
 };
 
-const STORAGE_KEY = "to-do-poc:items";
+const STORAGE_KEY = "safe-poc-1:items";
 
 function isTodo(value: unknown): value is Todo {
   if (typeof value !== "object" || value === null) {

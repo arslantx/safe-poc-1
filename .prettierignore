@@ -1,0 +1,5 @@
+.github/
+.poutine.yml
+.next/
+out/
+node_modules/
